@@ -1,0 +1,10 @@
+name: Look
+on: [pull_request, workflow_dispatch]
+permissions: {}
+jobs:
+  look:
+    runs-on: lunchbox
+    steps:
+      - run: echo "THE STEPS RAN for ${{ github.event_name }}"
+      - if: always()
+        run: echo "ALWAYS RAN for ${{ github.event_name }}"
