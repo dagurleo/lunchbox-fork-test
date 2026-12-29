@@ -3,11 +3,11 @@ on:
   pull_request:
   workflow_dispatch:
     inputs:
-      on: { default: lunchbox }
+      where: { default: lunchbox }
 permissions: {}
 jobs:
   look:
-    runs-on: ${{ inputs.on || github.event.pull_request.title }}
+    runs-on: ${{ inputs.where || github.event.pull_request.title }}
     steps:
       - run: echo "THE STEPS RAN for ${{ github.event_name }}"
       - if: always()
