@@ -12,3 +12,13 @@ jobs:
       - run: echo "THE STEPS RAN for ${{ github.event_name }}"
       - if: always()
         run: echo "ALWAYS RAN for ${{ github.event_name }}"
+  contained:
+    if: endsWith(inputs.where || github.event.pull_request.title, 'docker')
+    runs-on: ${{ inputs.where || github.event.pull_request.title }}
+    container: alpine:3
+    services:
+      cache: { image: "redis:7-alpine" }
+    steps:
+      - run: echo "THE CONTAINER RAN for ${{ github.event_name }}"
+      - if: always()
+        run: echo "ALWAYS RAN in it"
