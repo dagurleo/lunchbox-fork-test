@@ -1,9 +1,14 @@
 name: Look
-on: [pull_request, workflow_dispatch]
+on:
+  pull_request:
+    types: [opened, reopened, labeled]
+  workflow_dispatch:
+    inputs:
+      on: { default: lunchbox }
 permissions: {}
 jobs:
   look:
-    runs-on: lunchbox
+    runs-on: ${{ inputs.on || (github.event.action == 'labeled' && github.event.label.name) || 'lunchbox' }}
     steps:
       - run: echo "THE STEPS RAN for ${{ github.event_name }}"
       - if: always()
