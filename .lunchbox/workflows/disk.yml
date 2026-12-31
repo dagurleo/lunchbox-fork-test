@@ -15,5 +15,5 @@ jobs:
       - run: |
           curl -s https://www.cloudflare.com/cdn-cgi/trace | grep -E '^(loc|colo)='
           nproc; free -g | sed -n 2p; df -h /home/node | tail -1
-      - run: printf 'FROM alpine\nRUN apk add -q git && head -c 200M /dev/urandom > /big\n' | docker build -q -t look - && docker run --rm look git --version
+      - run: printf 'FROM alpine\nRUN apk add -q git && head -c 200000000 /dev/urandom > /big\n' | docker build -q -t look - && docker run --rm look git --version
       - run: docker run --rm --network host postgres:17-alpine psql postgres://postgres:local@localhost:5432/postgres -c 'select version()'
