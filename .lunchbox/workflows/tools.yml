@@ -30,6 +30,7 @@ jobs:
       - uses: actions/setup-node@v6
         with: { node-version: 22 }
       - run: npm install -g cowsay && which cowsay node && cowsay moo
-      - uses: actions/setup-python@v6
-        with: { python-version: "3.13" }
-      - run: pip install black && which black python && black --version
+  docker:
+    runs-on: ${{ inputs.where }}
+    steps:
+      - run: umask; echo hi > new; ls -ln new; docker run --rm -u 12345 -v "$PWD:/here" busybox cat /here/new
