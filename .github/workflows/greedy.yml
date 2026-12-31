@@ -1,0 +1,13 @@
+# Only by hand: a program that eats all of the memory, with GitHub's runner. Some machines start again then.
+name: Greedy
+on:
+  workflow_dispatch:
+    inputs:
+      where: { default: lunchbox }
+jobs:
+  greedy:
+    runs-on: ${{ inputs.where }}
+    steps:
+      - run: python3 -c 'print("this came before")'
+      - name: Eat all of it
+        run: node -e 'const all=[];for(;;){const b=Buffer.allocUnsafeSlow(64<<20);b.fill(7);all.push(b)}'
