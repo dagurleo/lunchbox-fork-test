@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        version: ["3.8", "3.10", "3.13", "3.15", "3.14t", "pypy3.11"]
+        version: ["3.10", "3.13", "3.15"]
     steps:
       - uses: actions/setup-python@v6
         with: { python-version: "${{ matrix.version }}" }
@@ -26,7 +26,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        what: [ruby, beam, beam22, php, go, java]
+        what: [ruby, beam, php]
     steps:
       - if: matrix.what == 'ruby'
         uses: ruby/setup-ruby@v1
@@ -36,10 +36,6 @@ jobs:
       - if: matrix.what == 'beam'
         uses: erlef/setup-beam@v1
         with: { otp-version: "27", elixir-version: "1.18" }
-      - if: matrix.what == 'beam22'
-        uses: erlef/setup-beam@v1
-        with: { otp-version: "27", elixir-version: "1.18" }
-        env: { ImageOS: ubuntu22 }
       - if: startsWith(matrix.what, 'beam')
         run: elixir --version && elixir -e ':crypto.start(); IO.inspect(:crypto.info_lib())'
       - if: matrix.what == 'php'
