@@ -1,0 +1,34 @@
+# Only by hand: jobs side by side that write more than the machine has memory, and one program that eats all of it.
+name: Much more than the memory
+on:
+  workflow_dispatch:
+    inputs:
+      gb: { description: How many GB each job writes, default: "14" }
+      greedy: { description: Whether a program eats all of the memory, type: boolean, default: false }
+jobs:
+  write:
+    runs-on: ubuntu-latest
+    strategy: { fail-fast: false, matrix: { n: [1, 2, 3] } }
+    steps:
+      - uses: actions/checkout@v6
+      - run: npm install -g cowsay typescript
+      - name: Write
+        run: |
+          free -m | sed -n 2,3p; df -h . | tail -1
+          for k in 1 2 3 4; do openssl enc -aes-128-ctr -K 0${{ matrix.n }}$k -iv 0 -in /dev/zero 2> /dev/null | head -c $((${{ inputs.gb }} * 250000000)) > ~/big$k & done; time wait
+          ls -l ~/big*; free -m | sed -n 2,3p; df -h . | tail -1; cat /proc/swaps
+      - name: Read one of them
+        run: |
+          [ $(stat -c %s ~/big1) = $((${{ inputs.gb }} * 250000000)) ]
+          time cmp <(openssl enc -aes-128-ctr -K 0${{ matrix.n }}1 -iv 0 -in /dev/zero 2> /dev/null | head -c $((${{ inputs.gb }} * 250000000))) ~/big1
+          ls -lA ~ | head -20
+  greedy:
+    if: inputs.greedy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - run: npm install -g cowsay typescript
+      - name: Eat all of it
+        run: |
+          sleep 4; from=$(date +%s)
+          node -e 'const all=[];for(;;){const b=Buffer.allocUnsafeSlow(64<<20);b.fill(7);all.push(b)}' || echo "ended with $? after $(($(date +%s) - from)) s"
