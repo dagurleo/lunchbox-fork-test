@@ -1,0 +1,6 @@
+name: Inputs
+description: Fails when an input with a dash in its name is lost.
+inputs:
+  with-dash: { required: true }
+  usual-one: { default: "false" }
+runs: { using: node24, main: index.js, post: post.js }

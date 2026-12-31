@@ -1,0 +1,48 @@
+# Inputs with a dash in the name get to an action, wherever it runs.
+name: Inputs
+on:
+  workflow_dispatch:
+    inputs:
+      where: { default: lunchbox }
+jobs:
+  plain:
+    runs-on: ${{ inputs.where }}
+    steps: &steps
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/inputs
+        with: { with-dash: here }
+      - run: pwd && id -u && mkdir -p sub/dir
+      - run: pwd | grep sub/dir && echo "MORE_THAN=1" >> "$GITHUB_ENV" && echo out && echo err >&2
+        working-directory: sub/dir
+      - run: test "$MORE_THAN" = 1
+  other:
+    runs-on: ${{ inputs.where }}
+    steps:
+      - uses: actions/setup-node@v6
+        with: { node-version: "20" }
+      - run: node -v | grep v20
+  debian:
+    runs-on: ${{ inputs.where }}
+    container: node:24
+    steps:
+      - uses: actions/setup-node@v6
+        with: { node-version: "20" }
+      - run: node -v | grep v20
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/inputs
+        with: { with-dash: here }
+      - run: pwd && id -u && mkdir -p sub/dir
+      - run: pwd | grep sub/dir && echo "MORE_THAN=1" >> "$GITHUB_ENV" && echo out && echo err >&2
+        working-directory: sub/dir
+      - run: test "$MORE_THAN" = 1
+  alpine:
+    runs-on: ${{ inputs.where }}
+    container: { image: "node:24-alpine", options: --user 1001 }
+    services:
+      redis: { image: redis:8-alpine }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/inputs
+        with: { with-dash: here }
+      - run: pwd && id -u && nc -z redis 6379
+      - run: nope || echo "no such program $?"
