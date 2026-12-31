@@ -1,0 +1,55 @@
+# Ready-made languages from GitHub's setup actions, where the machine isn't an Ubuntu.
+name: Python
+on:
+  workflow_dispatch:
+    inputs:
+      where: { default: lunchbox }
+jobs:
+  python:
+    runs-on: ${{ inputs.where }}
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ["3.8", "3.10", "3.13", "3.15", "3.14t", "pypy3.11"]
+    steps:
+      - uses: actions/setup-python@v6
+        with: { python-version: "${{ matrix.version }}" }
+      - run: python --version && which python pip
+      - run: python -c 'import ssl, sqlite3, ctypes, bz2, lzma, zlib, readline, curses, uuid, hashlib, decimal, urllib.request as u; print(ssl.OPENSSL_VERSION, sqlite3.sqlite_version, u.urlopen("https://pypi.org/simple/pip/").status)'
+      - run: |
+          for f in $(python -c 'import sysconfig,glob; print(*glob.glob(sysconfig.get_config_var("DESTSHARED")+"/*.so"))'); do ldd $f | grep "not found" | sed "s#^#$(basename $f)#"; done; echo looked
+      - run: pip install --no-binary=markupsafe markupsafe numpy requests && python -c 'import markupsafe, requests; print(markupsafe.__version__, requests.__version__)'
+        if: matrix.version != 'pypy3.11'
+      - run: python -m venv v && v/bin/pip install black && v/bin/black --version
+  others:
+    runs-on: ${{ inputs.where }}
+    strategy:
+      fail-fast: false
+      matrix:
+        what: [ruby, beam, beam22, php, go, java]
+    steps:
+      - if: matrix.what == 'ruby'
+        uses: ruby/setup-ruby@v1
+        with: { ruby-version: "3.4" }
+      - if: matrix.what == 'ruby'
+        run: ruby -ropenssl -rpsych -e 'puts RUBY_VERSION, OpenSSL::VERSION' && gem install rake
+      - if: matrix.what == 'beam'
+        uses: erlef/setup-beam@v1
+        with: { otp-version: "27", elixir-version: "1.18" }
+      - if: matrix.what == 'beam22'
+        uses: erlef/setup-beam@v1
+        with: { otp-version: "27", elixir-version: "1.18" }
+        env: { ImageOS: ubuntu22 }
+      - if: startsWith(matrix.what, 'beam')
+        run: elixir --version && elixir -e ':crypto.start(); IO.inspect(:crypto.info_lib())'
+      - if: matrix.what == 'php'
+        uses: shivammathur/setup-php@v2
+        with: { php-version: "8.4" }
+      - if: matrix.what == 'php'
+        run: php --version
+      - if: matrix.what == 'go'
+        uses: actions/setup-go@v6
+        with: { go-version: "stable", cache: false }
+      - if: matrix.what == 'java'
+        uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: "21" }
