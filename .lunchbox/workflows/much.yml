@@ -4,11 +4,12 @@ on:
   workflow_dispatch:
     inputs:
       gb: { description: How many GB each job writes, default: "14" }
+      alone: { description: Only one job, type: boolean, default: false }
       greedy: { description: Whether a program eats all of the memory, type: boolean, default: false }
 jobs:
   write:
     runs-on: ubuntu-latest
-    strategy: { fail-fast: false, matrix: { n: [1, 2, 3] } }
+    strategy: { fail-fast: false, matrix: { n: "${{ fromJSON(inputs.alone && '[1]' || '[1, 2, 3]') }}" } }
     steps:
       - uses: actions/checkout@v6
       - run: sudo npm install -g typescript eslint webpack next
