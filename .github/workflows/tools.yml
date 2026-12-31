@@ -22,6 +22,7 @@ jobs:
     steps:
       - run: pip install black requests
       - run: black --version && python3 -c 'import requests; print(requests.__version__)'
+      - run: umask; touch new; mkdir dir; ls -ld new dir . /etc/pip.conf
       - run: echo "$PATH"; id -un; which -a node npm python3 pip
   node:
     runs-on: ${{ inputs.where }}
