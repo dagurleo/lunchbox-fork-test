@@ -1,0 +1,34 @@
+# Adds tools the way people do on GitHub's machines: without sudo.
+name: Tools
+on:
+  workflow_dispatch:
+    inputs:
+      on: { default: lunchbox }
+jobs:
+  npm:
+    runs-on: ${{ inputs.on }}
+    steps:
+      - run: npm install -g cowsay typescript
+      - run: cowsay "$(tsc -v)"
+      - run: npm install -g npm@11 && npm -v
+  corepack:
+    runs-on: ${{ inputs.on }}
+    steps:
+      - run: npm install -g cowsay typescript
+      - run: cowsay moo
+      - run: corepack enable && pnpm -v
+  pip:
+    runs-on: ${{ inputs.on }}
+    steps:
+      - run: pip install black requests
+      - run: black --version && python3 -c 'import requests; print(requests.__version__)'
+      - run: echo "$PATH"; id -un; which -a node npm python3 pip
+  node:
+    runs-on: ${{ inputs.on }}
+    steps:
+      - uses: actions/setup-node@v6
+        with: { node-version: 22 }
+      - run: npm install -g cowsay && which cowsay node && cowsay moo
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.13" }
+      - run: pip install black && which black python && black --version
