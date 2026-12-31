@@ -11,7 +11,7 @@ jobs:
     strategy: { fail-fast: false, matrix: { n: [1, 2, 3] } }
     steps:
       - uses: actions/checkout@v6
-      - run: npm install -g cowsay typescript
+      - run: sudo npm install -g typescript eslint webpack next
       - name: Write
         run: |
           free -m | sed -n 2,3p; df -h . | tail -1
@@ -27,7 +27,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
-      - run: npm install -g cowsay typescript
+      - run: sudo npm install -g typescript eslint webpack next
       - name: Eat all of it
         run: |
           sleep 4; from=$(date +%s)
